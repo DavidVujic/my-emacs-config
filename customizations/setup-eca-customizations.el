@@ -48,6 +48,21 @@ On \"toolCalled\" also keep the tool output, in a fenced block."
          (eca-chat--content-table rows)
          nil)))))  ; nil append: replace, matching the client's own per-event render
 
+
+(defun my/eca-sandboxed ()
+  "Start ECA inside the Docker sandbox.  Plain `M-x eca' still starts it on the host."
+  (interactive)
+  (let ((eca-custom-command
+         (list (expand-file-name "~/.local/bin/eca-sandboxed")
+               ;; Proxy for ECA's remote MCP connections (Linear, Sentry, Datadog)
+               "-Dhttps.proxyHost=proxy" "-Dhttps.proxyPort=8888"
+               "-Dhttp.nonProxyHosts=localhost|127.0.0.1|caddy"
+               "server"))
+        ;; The container cannot see the Emacs process, so do not send its PID
+        (eca-send-process-id nil))
+    (call-interactively #'eca)))
+
+
 (with-eval-after-load 'eca
   (add-hook 'eca-chat-tool-call-functions #'my/repl-show-code))
 
