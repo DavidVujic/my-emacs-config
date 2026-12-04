@@ -49,6 +49,9 @@ On \"toolCalled\" also keep the tool output, in a fenced block."
          nil)))))  ; nil append: replace, matching the client's own per-event render
 
 
+(defvar eca-custom-command)
+(defvar eca-send-process-id)
+
 (defun my/eca-sandboxed ()
   "Start ECA inside the Docker sandbox.  Plain `M-x eca' still starts it on the host."
   (interactive)
@@ -61,7 +64,6 @@ On \"toolCalled\" also keep the tool output, in a fenced block."
         ;; The container cannot see the Emacs process, so do not send its PID
         (eca-send-process-id nil))
     (call-interactively #'eca)))
-
 
 (with-eval-after-load 'eca
   (add-hook 'eca-chat-tool-call-functions #'my/repl-show-code))
