@@ -7,12 +7,39 @@
 
 (defun my-markdown-mode-setup ()
   "Make Markdown buffers pleasant to read and write."
-  (outline-minor-mode 1)
-  (visual-line-mode 1)
-  (variable-pitch-mode 1)
-  (setq-local line-spacing 0.2)
-  (setq-local fill-column 80)
-  (display-line-numbers-mode -1))
+  (unless (derived-mode-p 'eca-chat-mode)
+    (outline-minor-mode 1)
+    (visual-line-mode 1)
+    (variable-pitch-mode 1)
+    (setq-local line-spacing 0.2)
+    (setq-local fill-column 80)
+    (display-line-numbers-mode -1)
+
+    (setq-local markdown-asymmetric-header t)
+    (setq-local markdown-fontify-code-blocks-natively t)
+    (setq-local markdown-hide-markup nil)
+    (setq-local markdown-list-indent-width 2)
+
+    (face-remap-add-relative 'markdown-header-face-1
+      '(:inherit variable-pitch :weight bold :height 1.8 :foreground "#c0c0c0"))
+    (face-remap-add-relative 'markdown-header-face-2
+      '(:inherit variable-pitch :weight bold :height 1.5 :foreground "#c0c0c0"))
+    (face-remap-add-relative 'markdown-header-face-3
+      '(:inherit variable-pitch :weight bold :height 1.3 :foreground "#c0c0c0"))
+    (face-remap-add-relative 'markdown-header-face-4
+      '(:inherit variable-pitch :weight semi-bold :height 1.15 :foreground "#c0c0c0"))
+    (face-remap-add-relative 'markdown-header-face-5
+      '(:inherit variable-pitch :weight semi-bold :foreground "#c0c0c0"))
+    (face-remap-add-relative 'markdown-header-face-6
+      '(:inherit variable-pitch :weight semi-bold :foreground "#c0c0c0"))
+
+    (face-remap-add-relative 'markdown-code-face '(:inherit fixed-pitch))
+    (face-remap-add-relative 'markdown-pre-face '(:inherit fixed-pitch))
+    (face-remap-add-relative 'markdown-inline-code-face '(:inherit fixed-pitch))
+    (face-remap-add-relative 'markdown-table-face '(:inherit fixed-pitch))
+
+    (face-remap-add-relative 'markdown-blockquote-face
+      '(:inherit variable-pitch :slant italic :foreground "gray60"))))
 
 (use-package markdown-mode
   :ensure t
@@ -21,45 +48,12 @@
   :init
   (setq markdown-command "pandoc --from=gfm --to=html5 --standalone")
   :hook
-  (markdown-mode . my-markdown-mode-setup)
-  :custom
-  (markdown-asymmetric-header t)
-  (markdown-header-scaling t)
-  (markdown-fontify-code-blocks-natively t)
-  (markdown-hide-markup nil)
-  (markdown-list-indent-width 2))
+  (markdown-mode . my-markdown-mode-setup))
 
 (if (member "Fira Sans" (font-family-list))
     (set-face-attribute 'variable-pitch nil
                         :family "Fira Sans"
                         :height 180))
 
-(custom-set-faces
- '(markdown-header-face-1 ((t (:inherit variable-pitch :weight bold :height 1.8 :foreground "#c0c0c0"))))
- '(markdown-header-face-2 ((t (:inherit variable-pitch :weight bold :height 1.5 :foreground "#c0c0c0"))))
- '(markdown-header-face-3 ((t (:inherit variable-pitch :weight bold :height 1.3 :foreground "#c0c0c0"))))
- '(markdown-header-face-4 ((t (:inherit variable-pitch :weight semi-bold :height 1.15 :foreground "#c0c0c0"))))
- '(markdown-header-face-5 ((t (:inherit variable-pitch :weight semi-bold :foreground "#c0c0c0"))))
- '(markdown-header-face-6 ((t (:inherit variable-pitch :weight semi-bold :foreground "#c0c0c0"))))
-
- '(markdown-code-face ((t (:inherit fixed-pitch))))
- '(markdown-pre-face ((t (:inherit fixed-pitch))))
- '(markdown-inline-code-face ((t (:inherit fixed-pitch))))
- '(markdown-table-face ((t (:inherit fixed-pitch))))
-
- '(markdown-blockquote-face
-   ((t (:inherit variable-pitch :slant italic :foreground "gray60")))))
-
-(defun my-eca-mode-setup ()
-  "Reset some of the Markdown customizations to make ECA buffers better looking."
-  (visual-line-mode 1)
-  (setq-local line-spacing 0.1)
-  (display-line-numbers-mode -1)
-  (setq-local buffer-face-mode-face 'fixed-pitch)
-  (buffer-face-mode 1))
-
-(add-hook 'eca-mode-hook #'my-eca-mode-setup)
-
 (provide 'setup-markdown)
-
 ;;; setup-markdown.el ends here
